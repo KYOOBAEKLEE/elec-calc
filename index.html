@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전기요금 계산기 2026 · 누진제 구간별 전기세 (한전 요금표 그대로, 겨울·여름)</title>
+<meta name="description" content="한 달 사용량(kWh)만 넣으면 주택용 전기요금을 한전 요금표 그대로 계산합니다. 누진 3단계 구간, 기본요금, 기후환경요금·연료비조정요금, 부가세, 전력기반기금 2.7%까지. 전기장판·에어컨 추가 전기세와 목표 요금 역산도.">
+<link rel="canonical" href="https://kyoobaeklee.github.io/elec-calc/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="전기요금 계산기 — 누진 구간·전기장판·에어컨 전기세">
+<meta property="og:description" content="이번 달 350kWh 쓰면 얼마? 전기장판 하루 8시간이면 얼마 더? 한전 요금표 4,000칸과 똑같이 맞춘 계산기.">
+<meta property="og:url" content="https://kyoobaeklee.github.io/elec-calc/">
+<meta property="og:locale" content="ko_KR">
+<style>
+  :root { --c:#1f6feb; --bg:#f6f8fa; --warn:#cf222e; --ok:#1a7f37; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; background:var(--bg); color:#1f2328; line-height:1.6; }
+  main { max-width:640px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.4rem; margin:8px 0 4px; }
+  h2 { font-size:1.15rem; margin-top:32px; }
+  h3 { font-size:1rem; margin:16px 0 4px; }
+  .card { background:#fff; border:1px solid #d0d7de; border-radius:12px; padding:16px; margin:16px 0; }
+  label { display:block; font-weight:600; margin:12px 0 4px; }
+  input, select { width:100%; font-size:1.1rem; padding:9px; border:1px solid #d0d7de; border-radius:8px; background:#fff; }
+  .row { display:flex; gap:8px; } .row > div { flex:1; }
+  table { width:100%; border-collapse:collapse; margin-top:12px; }
+  td, th { padding:8px 4px; border-bottom:1px solid #eaeef2; text-align:left; }
+  td:last-child, th:last-child { text-align:right; font-weight:600; }
+  tr.big td { font-size:1.2rem; color:var(--c); }
+  .sub { color:#59636e; font-size:.9rem; }
+  a.next { display:block; background:#fff; border:1px solid var(--c); border-radius:12px; padding:12px 16px; margin:8px 0; color:var(--c); font-weight:600; text-decoration:none; }
+  .src { background:#fff8e1; border:1px solid #f0d58c; border-radius:12px; padding:12px 16px; font-size:.9rem; }
+  footer { color:#59636e; font-size:.85rem; margin:32px 0; }
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9707890119479925" crossorigin="anonymous"></script>
+</head>
+<body>
+<main>
+<h1>전기요금 계산기 (주택용, 2026년 12월 기준)</h1>
+<p class="sub">고지서나 아파트 관리비에 찍힌 한 달 사용량(kWh)을 넣으면 한국전력 주택용 요금표대로 청구금액을 계산합니다. 한전이 공개한 사용량별 요금표(1~1,000kWh, 저압·고압, 기타계절·여름 4,000칸)와 원 단위까지 똑같이 맞는지 확인했습니다.</p>
+
+<section class="card" aria-label="전기요금 계산">
+  <div class="row">
+    <div><label for="kwh">한 달 사용량 (kWh)</label><input id="kwh" type="number" inputmode="numeric" min="0" step="1" value="350"></div>
+    <div><label for="month">사용한 달</label><select id="month"></select></div>
+  </div>
+  <label for="volt">계약 종류</label><select id="volt">
+    <option value="low">주택용 저압 — 단독·다가구·빌라, 한전과 직접 계약한 아파트 (대부분)</option>
+    <option value="high">주택용 고압 — 아파트 단지가 고압으로 받는 경우 (관리비 고지서에 "고압")</option></select>
+  <table id="out"><tbody><tr><td>청구금액</td><td>70,640원</td></tr></tbody></table>
+  <p class="sub" id="note"></p>
+</section>
+
+<section class="card" aria-label="가전 추가 전기세">
+  <b>전기장판·에어컨·히터를 더 쓰면 얼마나 오를까</b>
+  <div class="row">
+    <div><label for="watt">소비전력 (W)</label><input id="watt" type="number" inputmode="numeric" min="0" step="10" value="200"></div>
+    <div><label for="hours">하루 사용 시간</label><input id="hours" type="number" inputmode="decimal" min="0" max="24" step="0.5" value="8"></div>
+  </div>
+  <label for="days">한 달 사용 일수</label><input id="days" type="number" inputmode="numeric" min="0" max="31" step="1" value="30">
+  <p id="extra" class="sub"></p>
+  <p class="sub">제품 뒷면이나 설명서의 "소비전력"을 넣으세요. 전기장판 1인용 약 100~200W, 2인용 200~300W, 전기히터 1,000~2,000W, 벽걸이 에어컨 실제 소비 약 600~900W(인버터는 켠 뒤 줄어듦). 위 사용량에 더한 금액을 보여줍니다.</p>
+</section>
+
+<section class="card" aria-label="목표 요금 역산">
+  <label for="budget">이번 달 전기요금을 이만큼 안에서 쓰려면 (원)</label><input id="budget" type="number" inputmode="numeric" min="0" step="1000" value="50000">
+  <p id="budgetOut" class="sub"></p>
+</section>
+
+<article>
+<h2>주택용 전기요금표 (저압, 2026년 12월 현재)</h2>
+<table>
+<tr><th>구간 (월 사용량)</th><th>기본요금</th><th>전력량요금</th></tr>
+<tr><td>1단계: 기타계절 200kWh 이하 / 여름 300kWh 이하</td><td>910원</td><td>120.0원/kWh</td></tr>
+<tr><td>2단계: 기타계절 201~400 / 여름 301~450</td><td>1,600원</td><td>214.6원/kWh</td></tr>
+<tr><td>3단계: 기타계절 400 초과 / 여름 450 초과</td><td>7,300원</td><td>307.3원/kWh</td></tr>
+<tr><td>슈퍼유저: 여름(7~8월)·겨울(12~2월) 1,000kWh 초과분</td><td>—</td><td>736.2원/kWh</td></tr>
+</table>
+<p>여름은 7월 1일~8월 31일입니다. 나머지 10개월은 "기타계절" 구간을 씁니다. 겨울(12~2월)도 구간은 기타계절과 같고, 1,000kWh를 넘게 쓴 집만 넘는 부분에 슈퍼유저 요금이 붙습니다. 기본요금은 그달 사용량이 속한 단계 하나만 냅니다. 전력량요금은 구간마다 나눠 계산합니다. 예를 들어 11월에 350kWh를 쓰면 200kWh × 120원 + 150kWh × 214.6원 = 56,190원입니다. 아파트 단지가 고압으로 전기를 받으면 같은 구간에 단가가 낮은 고압 요금표(기본 730·1,260·6,060원, 105.0·174.0·242.3원/kWh, 슈퍼유저 593.3원)를 씁니다.</p>
+
+<h2>청구금액은 이렇게 계산됩니다</h2>
+<p>① 기본요금 + ② 전력량요금(원 미만 버림) + ③ 기후환경요금(9원 × kWh) + ④ 연료비조정요금(+5원 × kWh) = <b>전기요금계</b>. 여기에 ⑤ 부가가치세 10%(원 미만 반올림)와 ⑥ 전력산업기반기금(전기요금계의 2.7%, 10원 미만 버림)을 더하고, 합계에서 10원 미만을 버린 금액이 청구금액입니다. 기후환경요금은 신재생에너지·탄소배출 비용이라 매년, 연료비조정요금은 석탄·가스값에 따라 분기마다(±5원 안에서) 바뀝니다. 2022년 3분기 이후 연료비조정단가는 상한인 +5원이 계속 적용되고 있고, 2026년 4분기(10~12월)도 그대로입니다.</p>
+
+<h2>누진제 때문에 생기는 일</h2>
+<p>같은 1kWh라도 3단계에서는 1단계보다 2.5배 넘게 비쌉니다. 그래서 400kWh에서 401kWh로 1kWh만 넘어도 기본요금이 1,600원에서 7,300원으로 뛰어 청구금액이 약 7천원(6,780원) 오릅니다. 위 계산 결과에 "다음 단계까지 남은 사용량"을 함께 보여주는 이유입니다. 전기장판이나 히터를 새로 쓰기 시작하면 원래 쓰던 양 위에 얹혀서 가장 비싼 단가로 늘어나기 때문에, 같은 제품이라도 집마다 추가 요금이 다릅니다. 가전 계산 칸은 이 차이를 반영해 "지금 사용량에 더했을 때 늘어나는 금액"을 보여줍니다.</p>
+
+<h2>계산 예시 (저압, 기금 2.7%)</h2>
+<h3>예시 1. 11월에 350kWh (4인 가구 평균 수준)</h3>
+<p>기본 1,600 + 전력량 56,190 + 기후환경 3,150 + 연료비 1,750 = 62,690원, 부가세 6,269원, 기반기금 1,690원 → <b>70,640원</b>.</p>
+<h3>예시 2. 5월에 200kWh (1~2인 가구)</h3>
+<p>기본 910 + 24,000 + 1,800 + 1,000 = 27,710원, 부가세 2,771원, 기금 740원 → <b>31,220원</b>.</p>
+<h3>예시 3. 8월에 450kWh (에어컨 많이 쓴 달)</h3>
+<p>여름은 450kWh까지 2단계라 기본 1,600 + 68,190 + 4,050 + 2,250 = 76,090원, 부가세 7,609원, 기금 2,050원 → <b>85,740원</b>. 같은 450kWh를 11월에 쓰면 3단계라 훨씬 비쌉니다(위 계산기에서 달을 바꿔 보세요).</p>
+<h3>예시 4. 200W 전기장판을 하루 8시간, 30일</h3>
+<p>200W × 8시간 × 30일 = 48kWh입니다. 원래 350kWh를 쓰던 집이면 2단계 안에서 늘어나 약 1만 2천원이 오르고, 원래 380kWh를 쓰던 집이면 400kWh를 넘어 3단계로 올라가 더 많이 오릅니다.</p>
+
+<h2>자주 묻는 질문</h2>
+<h3>내 사용량은 어디서 보나요?</h3>
+<p>종이·모바일 고지서의 "당월 사용량"이나 한전ON 앱의 요금 조회에서 볼 수 있습니다. 아파트는 관리비 고지서의 "세대 전기" 항목에 kWh가 적혀 있습니다. 계량기에서 직접 보려면 이번 달 지침에서 지난달 지침을 빼면 됩니다.</p>
+<h3>아파트 관리비의 전기료와 다르게 나와요</h3>
+<p>아파트는 단지 전체가 한전과 계약하고 관리사무소가 세대별로 나눠 부과하는 경우가 많습니다. 이때 단일계약이면 고압 요금표, 종합계약이면 세대별 저압 요금표로 계산하고, 엘리베이터·복도 같은 공동 전기는 따로 나눠 붙습니다. 위에서 계약 종류를 "고압"으로 바꿔 보시고, 관리비의 "공동전기"는 별도라고 보시면 됩니다.</p>
+<h3>검침일이 달 중간인데 어느 달로 넣나요?</h3>
+<p>한전은 검침 기간이 7월 1일이나 9월 1일처럼 계절이 바뀌는 날에 걸치면 날짜 비율로 나눠(일할) 계산합니다. 이 계산기는 한 계절로만 계산하므로, 6~7월·8~9월에 걸친 고지서는 실제와 몇백~몇천원 차이가 날 수 있습니다. 계절이 바뀌지 않는 달에는 차이가 없습니다.</p>
+<h3>복지할인·대가족 할인은요?</h3>
+<p>기초생활수급자·장애인·차상위·3자녀 이상·5인 이상 가구·출산가구 할인은 이 계산 결과에서 할인액을 빼야 합니다. 할인 종류마다 한도가 달라 여기서는 계산하지 않습니다. 한전ON의 요금 계산이나 123(한전 고객센터)에서 확인하세요.</p>
+<h3>2027년에 전기요금이 오르나요?</h3>
+<p>주택용 기본요금·전력량요금은 2023년 5월 16일 인상 뒤 2026년 12월까지 그대로입니다. 2027년 1분기 연료비조정단가는 보통 12월 하순에 발표됩니다. 바뀌면 이 페이지의 단가를 바로 고칩니다.</p>
+
+<div class="src">
+<b>기준과 출처</b> (확인일 2026-12-07, 요금이 바뀌면 달라지므로 분기마다 점검)<br>
+· 기본요금·전력량요금·슈퍼유저 요금: <a href="https://cyber.kepco.co.kr/ckepco/front/jsp/CY/E/E/CYEEHP00101.jsp">한국전력 전기요금표 주택용(저압/고압)</a>, 2023-11-09 시행표(주택용은 2023-05-16 이후 변동 없음)<br>
+· 계산 검증: 같은 페이지의 "주택용전력 사용량별 전기요금표" 엑셀(저압·고압) 1~1,000kWh 전 구간과 원 단위 일치(당시 기금 3.7%로 대조)<br>
+· 연료비조정단가 +5원/kWh(2026년 4분기 유지): <a href="https://biz.sbs.co.kr/amp/article/20000335912">SBS Biz 2026-09-21</a> · 기후환경요금 9원/kWh: 한전 요금표(2023-05-16 기준값, 이후 조정 없음)<br>
+· 전력산업기반기금 2.7%: <a href="https://www.law.go.kr/법령/전기사업법시행령/제36조">전기사업법 시행령 제36조</a>(전기요금의 1천분의 27)<br>
+· 실제 청구액은 검침일·할인·아파트 부과 방식에 따라 다를 수 있습니다.
+</div>
+
+<h2>다른 계산기</h2>
+<a class="next" href="/vat-calc/">부가세만 따로 → 부가세 계산기</a>
+<a class="next" href="/percent-calc/">지난달보다 몇 % 올랐나 → 퍼센트 계산기</a>
+<a class="next" href="/date-calc/">검침일까지 며칠 남았나 → 날짜 계산기</a>
+<a class="next" href="/">계산기 모음 전체 보기</a>
+</article>
+
+<!-- tool-nav -->
+<nav aria-label="무료 계산기 전체" style="margin:28px 0 0;padding:14px 16px;border-top:1px solid #d0d7de;font-size:.92rem;line-height:1.9"><b>무료 계산기 전체</b><br><a href="/alba-calc/">주휴수당·알바 월급 계산기</a> · <a href="/salary-calc/">연봉 실수령액 계산기</a> · <a href="/severance-calc/">퇴직금 계산기</a> · <a href="/leave-calc/">연차 계산기</a> · <a href="/savings-calc/">예금·적금 이자 계산기</a> · <a href="/pyeong-calc/">평수 계산기</a> · <a href="/percent-calc/">퍼센트 계산기</a> · <a href="/char-count/">글자수 세기</a> · <a href="/age-calc/">만 나이 계산기</a> · <a href="/brokerage-fee/">중개수수료(복비) 계산기</a> · <a href="/acquisition-tax/">취득세 계산기</a> · <a href="/date-calc/">날짜·D-day·영업일 계산기</a> · <a href="/loan-calc/">대출 이자 계산기</a> · <a href="/stock-avg/">물타기·평단가 계산기</a> · <a href="/vat-calc/">부가세 계산기</a> · <a href="/discharge-calc/">전역일 계산기</a> · <a href="/bmi-calc/">BMI·비만도 계산기</a> · <a href="/bmr-calc/">기초대사량 계산기</a> · <a href="/ovulation-calc/">배란일·임신 주수 계산기</a> · <a href="/car-tax/">자동차세 계산기</a> · <a href="/yearend-calc/">연말정산 계산기</a> · <a href="/insurance-calc/">4대보험 계산기</a> · <a href="/gpa-calc/">학점 계산기</a> · <a href="/">계산기 모음 홈</a></nav>
+<!-- /tool-nav -->
+<footer>
+  이 계산기는 한전 요금표를 옮긴 참고용 계산입니다. 검침 기간이 계절 경계에 걸치거나 할인·아파트 공동전기가 있으면 실제 청구액과 다를 수 있습니다.
+</footer>
+</main>
+<img src="https://hits.sh/kyoobaeklee.github.io/elec-calc.svg" alt="" width="1" height="1" style="position:absolute;left:-9999px">
+<script src="elec.js"></script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var won = function (x) { return Math.round(x).toLocaleString('ko-KR') + '원'; };
+var SN = { summer: '여름(하계)', winter: '겨울', other: '기타계절' };
+$('month').innerHTML = [1,2,3,4,5,6,7,8,9,10,11,12].map(function (m) { return '<option value="' + m + '"' + (m === 12 ? ' selected' : '') + '>' + m + '월</option>'; }).join('');
+function num(id, max) { var v = +$(id).value; return isFinite(v) && v > 0 ? Math.min(v, max) : 0; }
+function render() {
+  var kwh = Math.round(num('kwh', 100000)), m = +$('month').value, v = $('volt').value, r = elecBill(kwh, m, v);
+  $('out').innerHTML = [['기본요금 (' + r.tier + '단계)', won(r.basic)], ['전력량요금', won(r.energy)], ['기후환경요금 (9원/kWh)', won(r.climate)],
+    ['연료비조정요금 (+5원/kWh)', won(r.fuel)], ['전기요금계', won(r.sub)], ['부가가치세 (10%)', won(r.vat)], ['전력산업기반기금 (2.7%)', won(r.fund)], ['청구금액', won(r.total), 1]]
+    .map(function (x) { return '<tr' + (x[2] ? ' class="big"' : '') + '><td>' + x[0] + '</td><td>' + x[1] + '</td></tr>'; }).join('');
+  var steps = r.season === 'summer' ? TARIFF[v].summer : TARIFF[v].other, note = SN[r.season] + ' 요금 ' + r.tier + '단계. ';
+  if (r.tier < 3) { var top = steps[r.tier - 1][0]; note += (top - kwh) + 'kWh 더 쓰면 ' + (r.tier + 1) + '단계(' + top + 'kWh 초과)로 넘어가 기본요금과 단가가 오릅니다. '; }
+  if (kwh) note += '1kWh당 평균 ' + (Math.round(r.total / kwh * 10) / 10) + '원.';
+  $('note').textContent = note;
+  var add = Math.round(num('watt', 100000) * num('hours', 24) * num('days', 31) / 1000);
+  var r2 = elecBill(kwh + add, m, v);
+  $('extra').innerHTML = '추가 사용량 약 <b>' + add + 'kWh</b> → 청구금액 ' + won(r.total) + ' → ' + won(r2.total) + ', <b>' + won(r2.total - r.total) + ' 증가</b>' + (r2.tier > r.tier ? ' (누진 ' + r2.tier + '단계로 올라감)' : '') + '.';
+  var b = num('budget', 1e9), k = maxKwh(b, m, v);
+  $('budgetOut').innerHTML = b < elecBill(0, m, v).total ? '기본요금만으로도 ' + won(elecBill(0, m, v).total) + '이 나옵니다.' : m + '월 기준 한 달 <b>' + k + 'kWh</b>까지 쓸 수 있습니다(하루 약 ' + (Math.round(k / 30 * 10) / 10) + 'kWh). ' + (k >= kwh ? '지금 사용량보다 ' + (k - kwh) + 'kWh 여유가 있습니다.' : '지금 사용량에서 ' + (kwh - k) + 'kWh를 줄여야 합니다.');
+}
+['kwh', 'month', 'volt', 'watt', 'hours', 'days', 'budget'].forEach(function (id) { $(id).addEventListener('input', render); $(id).addEventListener('change', render); });
+render();
+</script>
+<p style="text-align:center;font-size:.85rem;color:#666;margin:32px 0 16px"><a href="/about.html">사이트 소개·문의</a> · <a href="/privacy.html">개인정보처리방침</a></p>
+</body>
+</html>
